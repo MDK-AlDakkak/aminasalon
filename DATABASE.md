@@ -1,0 +1,107 @@
+# مخطط ودليل قاعدة البيانات لنظام أمينة (Database Architecture & Schema Guide)
+
+يستخدم نظام أمينة لإدارة الصالونات بنية بيانات مرنة تستند إلى **Prisma ORM** وتدعم العمل على **PostgreSQL** و **MySQL** و **SQLite**، بالإضافة لمُحرك تخزين مدمج آمن للعمليات المحلية الفورية.
+
+---
+
+## 📐 الكيانات والجداول الرئيسية (Core Entities & Schema)
+
+### 1. جدول المستخدمين (`User` / `users`)
+يخزن مدراء النظام والموظفات والمشرفات.
+- `id` (String, Primary Key)
+- `uid` (String, Unique)
+- `fullName` (String)
+- `username` (String, Unique)
+- `email` (String, Unique)
+- `phone` (String, Optional)
+- `passwordHash` (String)
+- `role` (Enum: `Admin`, `Manager`, `Employee`)
+- `permissions` (JSON: الصلاحيات لكل وحدة في النظام)
+- `active` (Boolean)
+- `createdAt` / `updatedAt` (DateTime)
+
+### 2. جدول العميلات (`Customer` / `customers`)
+يخزن سجلات العميلات وبيانات التواصل والتاريخ الشراعي.
+- `id` (String, Primary Key)
+- `fullName` (String)
+- `phone` (String, Unique)
+- `email` (String, Optional)
+- `dob` (String, Optional)
+- `notes` (String, Optional)
+- `lastVisit` (String, Optional)
+- `createdAt` / `updatedAt` (DateTime)
+
+### 3. جدول حسابات العميلات (`ClientAccount` / `client_accounts`)
+بيانات دخول العميلات إلى بوابة العميلات (Client Portal).
+- `id` (String, Primary Key)
+- `customerId` (String, Foreign Key -> `Customer.id`)
+- `username` (String, Unique)
+- `passwordHash` (String)
+- `active` (Boolean)
+- `lastLogin` (String, Optional)
+- `createdAt` / `updatedAt` (DateTime)
+
+### 4. جدول الأخصائيات (`Employee` / `employees`)
+بيانات خبيرات التجميل وساعات توفرهن.
+- `id` (String, Primary Key)
+- `name` (String)
+- `phone` (String)
+- `email` (String, Optional)
+- `position` (String)
+- `availableHours` (String)
+- `isActive` (Boolean)
+- `createdAt` / `updatedAt` (DateTime)
+
+### 5. جدول الخدمات (`Service` / `services`)
+قائمة الخدمات والأسعار والدقائق المخصصة.
+- `id` (String, Primary Key)
+- `name` (String)
+- `description` (String, Optional)
+- `price` (Float)
+- `duration` (Int: بالدقائق)
+- `isActive` (Boolean)
+- `createdAt` / `updatedAt` (DateTime)
+
+### 6. جدول المواعيد (`Appointment` / `appointments`)
+سجلات الحجوزات والمواعيد اليومية.
+- `id` (String, Primary Key)
+- `customerId` (String, Optional)
+- `customerName` (String)
+- `serviceId` (String, Optional)
+- `serviceName` (String)
+- `employeeId` (String, Foreign Key -> `Employee.id`)
+- `employeeName` (String)
+- `date` (String: YYYY-MM-DD)
+- `time` (String: HH:mm)
+- `endTime` (String: HH:mm)
+- `duration` (Int)
+- `status` (Enum: `Scheduled`, `Completed`, `Cancelled`, `NoShow`)
+- `notes` (String, Optional)
+- `isDeleted` (Boolean: Soft delete)
+- `createdAt` / `updatedAt` (DateTime)
+
+### 7. جدول المبيعات والفواتير (`Sale` / `sales`)
+الفواتير المصدرة والتحصيل المالي.
+- `id` (String, Primary Key)
+- `customerId` (String, Optional)
+- `customerName` (String)
+- `employeeId` (String, Optional)
+- `employeeName` (String)
+- `services` (JSON Array: الخدمات والأسعار المخصصة)
+- `date` (String: YYYY-MM-DD)
+- `totalAmount` (Float)
+- `discount` (Float)
+- `finalAmount` (Float)
+- `paymentMethod` (Enum: `CASH`, `CARD`, `TRANSFER`)
+- `notes` (String, Optional)
+- `createdAt` / `updatedAt` (DateTime)
+
+### 8. إعدادات الصالون (`SalonSettings` / `salon_settings`)
+- `id` (String, Primary Key)
+- `name` (String)
+- `phone` (String)
+- `address` (String)
+- `workingHours` (String)
+- `currency` (String)
+- `language` (String)
+- `logoUrl` (String, Optional)

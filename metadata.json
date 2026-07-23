@@ -1,0 +1,6 @@
+{
+  "name": "Amina Salon Management System",
+  "description": "A professional and modern salon management system with a clean architectural foundation, Arabic RTL support, authentication, and live interactive dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
